@@ -1,0 +1,6 @@
+# Optional environment for the ArcticDB revision-audit demonstration.
+# ArcticDB 5.1.0 reached its Apache 2.0 change date on 2026-11-15.
+# The conversion date applies to this exact release, not every 5.1.x patch.
+arcticdb==5.1.0
+pandas>=2.0,<3
+numpy>=1.26,<2

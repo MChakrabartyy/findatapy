@@ -3,6 +3,9 @@ __author__ = 'saeedamen'
 import importlib
 
 _LAZY_IMPORTS = {
+    "RevisionAudit":      ("findatapy.market.revisionaudit",     "RevisionAudit"),
+    "compare_data_versions": ("findatapy.market.revisionaudit", "compare_data_versions"),
+    "audit_arcticdb_versions": ("findatapy.market.revisionaudit", "audit_arcticdb_versions"),
     "DataVendor":         ("findatapy.market.datavendor",         "DataVendor"),
     "IOEngine":           ("findatapy.market.ioengine",           "IOEngine"),
     "SpeedCache":         ("findatapy.market.ioengine",           "SpeedCache"),

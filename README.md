@@ -1,3 +1,19 @@
+# findatapy: market-data revision audit fork
+
+This fork of [cuemacro/findatapy](https://github.com/cuemacro/findatapy) adds a
+**market-data revision audit** by Manisha Chakraborty: compare stored dataset
+versions, identify corrected values and structural changes, and export a
+research audit report. The original library remains credited to its authors.
+
+See the [feature guide](doc/market_data_revision_audit.md) and
+[synthetic-data example](findatapy_examples/arcticdb_revision_audit.py).
+
+```bash
+python -m findatapy_examples.arcticdb_revision_audit --dataframes-only
+```
+
+The upstream README follows.
+
 <img src="findatapy_logo.png?raw=true" width="300"/>
 
 # [findatapy](https://github.com/cuemacro/findatapy)
