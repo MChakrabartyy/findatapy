@@ -192,7 +192,10 @@ class RevisionAuditTests(unittest.TestCase):
             second = library.write("prices", corrected)
             report = audit_arcticdb_versions(library, "prices", first.version, second.version)
             self.assertEqual(report.summary["changed_cells"], 1)
-            assert_frame_equal(library.read("prices", as_of=first.version).data, self.original)
+            # ArcticDB does not persist a DatetimeIndex freq, so compare values and labels only.
+            assert_frame_equal(
+                library.read("prices", as_of=first.version).data, self.original, check_freq=False
+            )
             del library, arctic
 
 
