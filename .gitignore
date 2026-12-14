@@ -74,4 +74,4 @@ target/
 venv/
 
 #ide
-.vscode
+.vscoderesearch/bad_prints/results.csv
