@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "printshift",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/v1/*", "/mcp"] },
+  "durable_objects": { "bindings": [{ "name": "PRINTSHIFT", "class_name": "Printshift" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Printshift"] }]
+}

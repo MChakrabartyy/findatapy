@@ -22,7 +22,7 @@ export function effectsOf(before: Series, after: Series, kind: SeriesKind): Effe
   const shared = after.rows.filter(r => r.value !== null && b.get(r.date) != null);
   const old = shared.map(r => b.get(r.date)!), now = shared.map(r => r.value!);
   if (shared.length < 2) return [];
-  if (kind === 'figure') {
+  if (kind !== 'price') {
     const latest = (v: number[]) => (v.at(-2)! > 0 ? v.at(-1)! / v.at(-2)! - 1 : null);
     return [
       { label: 'Average', before: mean(old), after: mean(now), format: 'number' },

@@ -1,0 +1,671 @@
+{
+ "source": "SEC EDGAR company facts",
+ "run": "2026-12-26",
+ "question": "Yearly figures stated in at least two filings: first reported against latest",
+ "total": {
+  "companies": 45,
+  "figures": 5078,
+  "changed": 540,
+  "split": 158,
+  "units": 8,
+  "companiesChanged": 45
+ },
+ "measures": {
+  "diluted-eps": {
+   "companies": 44,
+   "figures": 698,
+   "changed": 81,
+   "split": 48,
+   "units": 0
+  },
+  "net-income": {
+   "companies": 45,
+   "figures": 725,
+   "changed": 53,
+   "split": 0,
+   "units": 0
+  },
+  "operating-income": {
+   "companies": 39,
+   "figures": 591,
+   "changed": 78,
+   "split": 0,
+   "units": 0
+  },
+  "basic-eps": {
+   "companies": 44,
+   "figures": 698,
+   "changed": 83,
+   "split": 47,
+   "units": 0
+  },
+  "total-assets": {
+   "companies": 45,
+   "figures": 721,
+   "changed": 100,
+   "split": 0,
+   "units": 0
+  },
+  "diluted-shares": {
+   "companies": 44,
+   "figures": 682,
+   "changed": 77,
+   "split": 45,
+   "units": 8
+  },
+  "equity": {
+   "companies": 39,
+   "figures": 598,
+   "changed": 39,
+   "split": 0,
+   "units": 0
+  },
+  "dividends-per-share": {
+   "companies": 31,
+   "figures": 365,
+   "changed": 29,
+   "split": 18,
+   "units": 0
+  }
+ },
+ "available": {
+  "AAPL": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "MSFT": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "AMZN": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "GOOGL": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "META": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "NVDA": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "TSLA": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "WMT": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "JPM": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "V": [
+   "net-income",
+   "operating-income",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "MA": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "PG": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets"
+  ],
+  "JNJ": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets"
+  ],
+  "HD": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "KO": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "PEP": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "COST": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "DIS": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "NFLX": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "ADBE": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "CRM": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "INTC": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "AMD": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "CSCO": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "ORCL": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "IBM": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "GE": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "BA": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "CAT": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets"
+  ],
+  "MCD": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "NKE": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "SBUX": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "T": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets"
+  ],
+  "VZ": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets"
+  ],
+  "PFE": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "MRK": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "ABBV": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "UNH": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "CVX": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "KHC": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "CMG": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "total-assets",
+   "equity"
+  ],
+  "LRCX": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "AVGO": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets"
+  ],
+  "SHW": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ],
+  "TSCO": [
+   "diluted-eps",
+   "basic-eps",
+   "net-income",
+   "operating-income",
+   "diluted-shares",
+   "dividends-per-share",
+   "total-assets",
+   "equity"
+  ]
+ },
+ "largest": [
+  {
+   "ticker": "SHW",
+   "measure": "diluted-shares",
+   "period": "2008-12-31",
+   "first": 119343229000,
+   "latest": 118177979
+  },
+  {
+   "ticker": "SHW",
+   "measure": "diluted-shares",
+   "period": "2009-12-31",
+   "first": 115422933000,
+   "latest": 114457488
+  },
+  {
+   "ticker": "T",
+   "measure": "operating-income",
+   "period": "2008-12-31",
+   "first": 23063000000,
+   "latest": -1690000000
+  },
+  {
+   "ticker": "NVDA",
+   "measure": "dividends-per-share",
+   "period": "2023-01-29",
+   "first": 0.16,
+   "latest": 0.016
+  },
+  {
+   "ticker": "NVDA",
+   "measure": "dividends-per-share",
+   "period": "2024-01-28",
+   "first": 0.16,
+   "latest": 0.016
+  },
+  {
+   "ticker": "MA",
+   "measure": "dividends-per-share",
+   "period": "2011-12-31",
+   "first": 0.6,
+   "latest": 0.06
+  },
+  {
+   "ticker": "MA",
+   "measure": "dividends-per-share",
+   "period": "2012-12-31",
+   "first": 1.2,
+   "latest": 0.12
+  },
+  {
+   "ticker": "NFLX",
+   "measure": "diluted-shares",
+   "period": "2023-12-31",
+   "first": 449498000,
+   "latest": 4494966000
+  },
+  {
+   "ticker": "GE",
+   "measure": "dividends-per-share",
+   "period": "2019-12-31",
+   "first": 0.04,
+   "latest": 0.32
+  },
+  {
+   "ticker": "GE",
+   "measure": "dividends-per-share",
+   "period": "2020-12-31",
+   "first": 0.04,
+   "latest": 0.32
+  },
+  {
+   "ticker": "VZ",
+   "measure": "operating-income",
+   "period": "2008-12-31",
+   "first": 16884000000,
+   "latest": 2612000000
+  },
+  {
+   "ticker": "T",
+   "measure": "basic-eps",
+   "period": "2008-12-31",
+   "first": 2.17,
+   "latest": -0.44
+  },
+  {
+   "ticker": "T",
+   "measure": "diluted-eps",
+   "period": "2008-12-31",
+   "first": 2.16,
+   "latest": -0.44
+  },
+  {
+   "ticker": "T",
+   "measure": "net-income",
+   "period": "2008-12-31",
+   "first": 12867000000,
+   "latest": -2625000000
+  },
+  {
+   "ticker": "BA",
+   "measure": "equity",
+   "period": "2017-12-31",
+   "first": 355000000,
+   "latest": 1656000000
+  },
+  {
+   "ticker": "CRM",
+   "measure": "operating-income",
+   "period": "2017-01-31",
+   "first": 64228000,
+   "latest": 218000000
+  },
+  {
+   "ticker": "VZ",
+   "measure": "basic-eps",
+   "period": "2008-12-31",
+   "first": 2.26,
+   "latest": -0.77
+  },
+  {
+   "ticker": "VZ",
+   "measure": "diluted-eps",
+   "period": "2008-12-31",
+   "first": 2.26,
+   "latest": -0.77
+  },
+  {
+   "ticker": "VZ",
+   "measure": "net-income",
+   "period": "2008-12-31",
+   "first": 6428000000,
+   "latest": -2193000000
+  },
+  {
+   "ticker": "CRM",
+   "measure": "diluted-eps",
+   "period": "2018-01-31",
+   "first": 0.17,
+   "latest": 0.49
+  },
+  {
+   "ticker": "CRM",
+   "measure": "net-income",
+   "period": "2018-01-31",
+   "first": 127478000,
+   "latest": 360000000
+  },
+  {
+   "ticker": "CRM",
+   "measure": "basic-eps",
+   "period": "2018-01-31",
+   "first": 0.18,
+   "latest": 0.5
+  },
+  {
+   "ticker": "CAT",
+   "measure": "operating-income",
+   "period": "2016-12-31",
+   "first": 498000000,
+   "latest": 1162000000
+  },
+  {
+   "ticker": "NKE",
+   "measure": "diluted-eps",
+   "period": "2012-05-31",
+   "first": 4.73,
+   "latest": 2.35
+  },
+  {
+   "ticker": "KO",
+   "measure": "basic-eps",
+   "period": "2010-12-31",
+   "first": 5.12,
+   "latest": 2.55
+  }
+ ]
+}

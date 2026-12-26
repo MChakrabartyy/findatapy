@@ -2,8 +2,8 @@
 export interface Row { date: string; value: number | null; line: number; places: number }
 export interface Series { name: string; column: string; rows: Row[] }
 
-/** Prices can carry dividends; reported figures (earnings, assets) cannot. */
-export type SeriesKind = 'price' | 'figure';
+/** Prices can carry dividends. Reported figures cannot, and share counts grow where per-share figures shrink. */
+export type SeriesKind = 'price' | 'figure' | 'shares';
 
 export type CauseKind =
   | 'dividend' | 'split' | 'scale' | 'rescale'

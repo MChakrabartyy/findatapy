@@ -90,7 +90,7 @@ export function compareSeries(before: Series, after: Series, kind: SeriesKind = 
   const added = after.rows.filter(r => !inBefore.has(r.date));
   for (const r of added) changes.set(r.date, { date: r.date, before: null, after: r, causes: [] });
 
-  explainFactors(pairs, kind, cause);
+  if (kind !== 'price') explainFigures(pairs, kind, cause); else explainFactors(pairs, kind, cause);
 
   for (const p of signs) {
     const flipped = Math.abs(p.factor + 1) <= p.slack;
@@ -148,7 +148,52 @@ function explainFactors(pairs: Pair[], kind: SeriesKind, cause: AddCause) {
   }
 
   explainLevels(levels, kind, cause, changedDates);
-  explainStrays(stray.filter(p => p.a.value !== p.b.value), levels, cause);
+  explainStrays(stray.filter(p => p.a.value !== p.b.value), levels, pairs.length, cause);
+}
+
+/** Two splits a filing can apply at once, such as 7-for-1 followed by 4-for-1. */
+const FIGURE_SPLITS = (() => {
+  const single = SPLITS.filter(([p]) => p <= 50), all = new Map(single.map(r => [r[0] / r[1], r]));
+  for (const [a, b] of single) for (const [c, d] of single) if (b === 1 && d === 1 && a * c <= 60 && !all.has(a * c)) all.set(a * c, [a * c, 1]);
+  return [...all.values()].flatMap(([p, q]): [number, number][] => [[p, q], [q, p]]);
+})();
+
+/**
+ * Reported figures do not move in levels. Each filing restates only the few periods it shows,
+ * so rows are grouped by the ratio they share, wherever they sit.
+ */
+function explainFigures(pairs: Pair[], kind: SeriesKind, cause: AddCause) {
+  let left = pairs.filter(p => p.a.value !== p.b.value);
+  const fits = (p: Pair, [x, y]: [number, number]) => Math.abs(p.factor * x / y - 1) <= p.slack;
+  for (;;) {
+    let best: { ratio: [number, number]; rows: Pair[]; gap: number } | null = null;
+    for (const ratio of FIGURE_SPLITS) {
+      const rows = left.filter(p => fits(p, ratio));
+      // A tiny figure fits many ratios once rounded, so it cannot name a split alone.
+      if (!rows.some(p => p.slack < 0.02)) continue;
+      const gap = median(rows.map(p => Math.abs(p.factor * ratio[0] / ratio[1] - 1)));
+      if (!best || rows.length > best.rows.length || (rows.length === best.rows.length && gap < best.gap)) best = { ratio, rows, gap };
+    }
+    if (!best) break;
+    const { ratio, rows } = best;
+    const [p, q] = ratio, count = plural(rows.length, 'figure'), split = kind === 'shares' ? ([q, p] as [number, number]) : ratio;
+    cause('split', rows.filter(r => r.slack < 0.02).length > 1 ? 'strong' : 'possible', splitName(split),
+      `${count} ${rows.length === 1 ? 'was' : 'were'} multiplied by ${p === 1 ? q : `${q}/${p}`}, which fits a ${splitName(split)}.`, rows.map(r => r.date), { ratio: split, factor: q / p });
+    left = left.filter(r => !rows.includes(r));
+  }
+  const slipped = left.filter(p => { const t = Math.log10(p.factor), k = Math.round(t); return Math.abs(k) >= 2 && Math.abs(p.factor / 10 ** k - 1) <= p.slack; });
+  for (const p of slipped) cause('decimal', 'strong', 'Decimal point moved', `${formatValue(p.b.value)} became ${formatValue(p.a.value)} for the period ending ${day(p.date)}.`, [p.date], { factor: p.factor });
+  left = left.filter(p => !slipped.includes(p));
+  if (!left.length) return;
+  const { factor } = makeRun(left);
+  if (left.length > 2 && left.every(p => agrees(p, factor, 0))) {
+    cause('rescale', 'unknown', 'Shared shift', `${plural(left.length, 'figure')} were multiplied by ${factor.toFixed(4)}. No common split fits.`, left.map(p => p.date), { factor });
+    return;
+  }
+  const typical = pct(median(left.map(p => Math.abs(p.factor - 1))));
+  cause('restated', 'unknown', left.length === 1 ? 'Figure restated' : 'Figures restated',
+    left.length === 1 ? `${formatValue(left[0]!.b.value)} became ${formatValue(left[0]!.a.value)}, a change of ${typical}. The numbers alone do not say why.`
+      : `${plural(left.length, 'figure')} changed by different amounts, typically ${typical}. The numbers alone do not say why.`, left.map(p => p.date));
 }
 
 function explainLevels(levels: Run[], kind: SeriesKind, cause: AddCause, changedDates: (rows: Pair[]) => string[]) {
@@ -197,7 +242,7 @@ function explainLevels(levels: Run[], kind: SeriesKind, cause: AddCause, changed
   }
 }
 
-function explainStrays(stray: Pair[], levels: Run[], cause: AddCause) {
+function explainStrays(stray: Pair[], levels: Run[], total: number, cause: AddCause) {
   if (!stray.length) return;
   const left: { p: Pair; off: number }[] = [];
   for (const p of stray) {
@@ -210,8 +255,9 @@ function explainStrays(stray: Pair[], levels: Run[], cause: AddCause) {
     } else left.push({ p, off });
   }
   if (!left.length) return;
-  const size = left.length, total = levels.reduce((s, l) => s + l.rows.length, 0) + stray.length;
-  if (levels.length && size <= Math.max(3, total * 0.05)) {
+  const size = left.length;
+  // A few changed days among many that agree are corrections. Otherwise the series itself moved.
+  if (size <= Math.max(3, total * 0.05) && size * 2 < total) {
     for (const { p, off } of left)
       cause('correction', 'possible', 'Single value corrected', `${formatValue(p.b.value)} became ${formatValue(p.a.value)} on ${day(p.date)}, ${off > 1 ? 'up' : 'down'} ${pct(off - 1)} against the days around it.`, [p.date], { factor: off });
   } else {

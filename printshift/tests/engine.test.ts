@@ -73,6 +73,17 @@ describe('causes', () => {
     const r = compareSeries(series('a', [9.22, 8.31, 9.21, 11.91, 11.89], 2, dates), series('b', [9.22, 8.31, 9.21, 2.98, 2.97], 2, dates), 'figure');
     expect(r.causes).toMatchObject([{ kind: 'split', ratio: [4, 1], rows: 2 }]);
   });
+  it('separates two splits and a restatement in one set of figures', () => {
+    const dates = ['2008', '2009', '2012', '2013', '2014', '2018', '2019', '2020'].map(y => `${y}-09-30`);
+    const r = compareSeries(series('a', [5.36, 6.29, 44.15, 39.75, 6.45, 11.91, 11.89, 3.28], 2, dates), series('b', [6.78, 9.08, 6.31, 5.68, 6.45, 2.98, 2.97, 3.28], 2, dates), 'figure');
+    expect(r.causes.map(c => [c.kind, c.ratio?.join(':'), c.rows]).sort()).toEqual([['restated', undefined, 2], ['split', '4:1', 2], ['split', '7:1', 2]]);
+    expect([r.changed, r.explained]).toEqual([6, 4]);
+  });
+  it('names a split from the share count too', () => {
+    const dates = ['2022-01-31', '2023-01-31', '2024-01-31'];
+    const r = compareSeries(series('a', [2805, 2734, 2704], 0, dates), series('b', [8415, 8202, 8112], 0, dates), 'shares');
+    expect(r.causes).toMatchObject([{ kind: 'split', ratio: [3, 1], title: '3-for-1 split', rows: 3 }]);
+  });
   it('reports blanks, additions and removals, including rows that are blank', () => {
     const dates = businessDays(6);
     const r = compareSeries(series('a', [null, 5, 6, 7, null], 0, dates.slice(0, 5)), series('b', [4, null, 6, 7, null], 0, [...dates.slice(0, 4), dates[5]!]));
