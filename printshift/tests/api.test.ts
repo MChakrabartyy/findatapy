@@ -3,6 +3,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp, type Options } from '../src/server/app.ts';
 import { ENDPOINTS } from '../src/server/endpoints.ts';
+import { TOOLS } from '../web/src/pages/developers.tsx';
 import { openSqlite } from '../src/server/sqlite.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -151,6 +152,7 @@ describe('MCP server', () => {
   }
   it('lists its tools and compares files', async () => {
     const { client, use } = await connect();
+    expect(TOOLS.map(t => t[0]).sort(), 'the website lists the same tools').toEqual((await client.listTools()).tools.map(t => t.name).sort());
     expect((await client.listTools()).tools.map(t => t.name).sort()).toEqual(['add_dataset_version', 'company_figures_as_of', 'company_period_history', 'compare_company_filings', 'compare_dataset_versions', 'compare_versions', 'get_report', 'list_companies', 'list_datasets']);
     const { data } = await use('compare_versions', pair);
     expect([data.causes.length, data.first_changes.length, data.changes_total]).toEqual([8, 25, 500]);

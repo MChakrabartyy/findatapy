@@ -246,7 +246,7 @@ function explainLevels(levels: Run[], kind: SeriesKind, cause: AddCause, changed
       const exact = error < 0.0025 && cents <= error + 0.0005 && cash > 0.005;
       const money = cash.toFixed(exact ? 2 : cash < 0.1 ? 4 : 3);
       cause('dividend', exact ? 'strong' : 'possible', `Dividend of $${money}${undo ? ' put back' : ''}`,
-        `Values ${where} were ${undo ? 'raised' : 'lowered'} by ${pct(share)}. That fits a ${exact ? '' : 'cash dividend of about '}$${money}${exact ? ' cash dividend' : ''} against a close of $${formatValue(close.value)} on ${day(last.date)}.`,
+        `Values ${where} were ${undo ? 'raised' : 'lowered'} by ${pct(share)}. That fits a ${exact ? '' : 'cash dividend of about '}$${money}${exact ? ' cash dividend' : ''} against a close of $${close.value! >= 1 ? close.value!.toFixed(2) : formatValue(close.value)} on ${day(last.date)}.`,
         moved, { ...extra, amount: cash });
       continue;
     }
