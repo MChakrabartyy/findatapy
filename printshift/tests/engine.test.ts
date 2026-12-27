@@ -53,6 +53,10 @@ describe('causes', () => {
     expect(kinds(prices.map((v, i) => (i === 50 ? v / 100 : v)), 4)).toEqual(['decimal']);
     expect(kinds(prices.map((v, i) => (i === 50 ? -v : v)))).toEqual(['sign']);
   });
+  it('finds a slipped decimal that has the same size as an earlier split', () => {
+    const old = series('a', prices.map((v, i) => (i === 150 ? v * 10 : v))), now = series('b', prices.map((v, i) => (i < 60 ? v / 10 : v)), 4);
+    expect(compareSeries(old, now).causes.map(c => [c.kind, c.rows])).toEqual([['decimal', 1], ['split', 60]]);
+  });
   it('treats a corrected latest price as a correction', () => {
     expect(kinds(prices.map((v, i) => (i === 199 ? v * 1.01 : v)), 4)).toEqual(['correction']);
   });

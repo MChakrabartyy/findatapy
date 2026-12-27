@@ -5,6 +5,8 @@ export class ParseError extends Error {}
 export interface Table { headers: string[]; records: { cells: string[]; line: number }[] }
 export interface ParseOptions { name?: string; dateColumn?: string; valueColumn?: string; maxRows?: number }
 
+const MAX_COLUMNS = 200;
+
 /** RFC 4180 fields, plus the semicolon and tab files spreadsheets export. */
 export function readTable(text: string): Table {
   const src = text.replace(/^\uFEFF/, '');
@@ -33,6 +35,7 @@ export function readTable(text: string): Table {
   endRow();
   if (records.length < 2) throw new ParseError('The file needs a header row and at least one row of data.');
   const headers = records.shift()!.cells;
+  if (headers.length > MAX_COLUMNS) throw new ParseError(`This file has ${headers.length.toLocaleString('en-US')} columns. The limit is ${MAX_COLUMNS}.`);
   if (headers.every(h => h === '' || !Number.isNaN(Number(h)))) throw new ParseError('The first line must name the columns, for example "date,close".');
   return { headers, records };
 }
@@ -75,6 +78,8 @@ function toIso(raw: string, order: Order): string | null {
 
 /** A number, null for a blank cell, undefined for anything else. */
 function toNumber(raw: string): number | null | undefined {
+  // No real number is this long, and the patterns below slow down badly on one that is.
+  if (raw.length > 40) return undefined;
   if (raw === '' || /^(na|n\/a|nan|null|none|-|\.)$/i.test(raw)) return null;
   const negative = /^\(.*\)$/.test(raw);
   const plain = raw.replace(/^\((.*)\)$/, '$1').replace(/[$€£¥\s]/g, '').replace(/,(?=\d{3}(\D|$))/g, '');

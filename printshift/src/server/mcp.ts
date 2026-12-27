@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { compareSeries } from '../engine/compare.ts';
 import { ParseError } from '../engine/parse.ts';
 import type { Change, Report } from '../engine/types.ts';
-import { bearer, seriesFrom, summary } from './app.ts';
+import { bearer, checkFigures, seriesFrom, summary } from './app.ts';
 import { COMPANIES, MEASURES } from './companies.ts';
 import { ApiError } from './errors.ts';
 import { compareFilings, figuresAt, periodHistory, type Filings } from './filings.ts';
@@ -31,7 +31,7 @@ const company = {
   period: shape.period,
 };
 
-export function mcpHandler(store: Store, filings: Filings) {
+export function mcpHandler(store: Store, filings: Filings, who: (request: Request) => string) {
   return createMcpHandler(({ requestInfo }) => {
     const server = new McpServer({ name: 'printshift', version: '1.0.0' }, {
       instructions: 'Printshift compares two versions of the same dated data and groups the differences into likely causes. Causes are inferred from the numbers. Say "possible" when a cause has certainty "possible", and never call an inferred cause confirmed.',
@@ -42,7 +42,11 @@ export function mcpHandler(store: Store, filings: Filings) {
       title: 'Compare two versions', annotations: reads,
       description: 'Compare two CSV versions of the same dated series. Returns what changed, the likely causes such as dividends, splits and corrected prices, and the effect on returns. Nothing is saved.',
       inputSchema: shape.comparison,
-    }, ({ before, after, kind }) => reply(() => brief(compareSeries(seriesFrom(before, 'before.csv'), seriesFrom(after, 'after.csv'), kind))));
+    }, ({ before, after, kind }) => reply(() => {
+      const b = seriesFrom(before, 'before.csv'), a = seriesFrom(after, 'after.csv');
+      checkFigures(kind, b, a);
+      return brief(compareSeries(b, a, kind));
+    }));
 
     server.registerTool('get_report', {
       title: 'Open a shared report', annotations: reads,
@@ -103,8 +107,12 @@ export function mcpHandler(store: Store, filings: Filings) {
       title: 'Save a version', annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       description: 'Save a new version of one of your datasets. An exact copy of the newest version is not saved again. Needs a workspace key.',
       inputSchema: shape.version.extend({ dataset_id: z.string().max(40) }),
-    }, ({ dataset_id, ...input }) => reply(async () =>
-      store.addVersion(await me(), dataset_id, seriesFrom(input, 'version'), input.label, input.received_at)));
+    }, ({ dataset_id, ...input }) => reply(async () => {
+      const workspace = await me(), series = seriesFrom(input, 'version');
+      checkFigures(store.dataset(workspace, dataset_id).kind, series);
+      await store.spend(requestInfo ? who(requestInfo) : 'unknown', 'save');
+      return store.addVersion(workspace, dataset_id, series, input.label, input.received_at);
+    }));
 
     return server;
   });

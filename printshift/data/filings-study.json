@@ -11,11 +11,11 @@
   "companiesChanged": 45
  },
  "measures": {
-  "diluted-eps": {
+  "basic-eps": {
    "companies": 44,
    "figures": 698,
-   "changed": 81,
-   "split": 48,
+   "changed": 83,
+   "split": 47,
    "units": 0
   },
   "net-income": {
@@ -32,11 +32,11 @@
    "split": 0,
    "units": 0
   },
-  "basic-eps": {
+  "diluted-eps": {
    "companies": 44,
    "figures": 698,
-   "changed": 83,
-   "split": 47,
+   "changed": 81,
+   "split": 48,
    "units": 0
   },
   "total-assets": {
@@ -46,12 +46,12 @@
    "split": 0,
    "units": 0
   },
-  "diluted-shares": {
-   "companies": 44,
-   "figures": 682,
-   "changed": 77,
-   "split": 45,
-   "units": 8
+  "dividends-per-share": {
+   "companies": 31,
+   "figures": 365,
+   "changed": 29,
+   "split": 18,
+   "units": 0
   },
   "equity": {
    "companies": 39,
@@ -60,12 +60,194 @@
    "split": 0,
    "units": 0
   },
-  "dividends-per-share": {
-   "companies": 31,
-   "figures": 365,
-   "changed": 29,
-   "split": 18,
-   "units": 0
+  "diluted-shares": {
+   "companies": 44,
+   "figures": 682,
+   "changed": 77,
+   "split": 45,
+   "units": 8
+  }
+ },
+ "companies": {
+  "AAPL": {
+   "figures": 144,
+   "changed": 29
+  },
+  "MSFT": {
+   "figures": 136,
+   "changed": 13
+  },
+  "AMZN": {
+   "figures": 169,
+   "changed": 7
+  },
+  "GOOGL": {
+   "figures": 62,
+   "changed": 6
+  },
+  "META": {
+   "figures": 98,
+   "changed": 1
+  },
+  "NVDA": {
+   "figures": 126,
+   "changed": 26
+  },
+  "TSLA": {
+   "figures": 89,
+   "changed": 22
+  },
+  "WMT": {
+   "figures": 136,
+   "changed": 21
+  },
+  "JPM": {
+   "figures": 117,
+   "changed": 16
+  },
+  "V": {
+   "figures": 68,
+   "changed": 3
+  },
+  "MA": {
+   "figures": 120,
+   "changed": 17
+  },
+  "PG": {
+   "figures": 104,
+   "changed": 8
+  },
+  "JNJ": {
+   "figures": 86,
+   "changed": 1
+  },
+  "HD": {
+   "figures": 119,
+   "changed": 1
+  },
+  "KO": {
+   "figures": 119,
+   "changed": 14
+  },
+  "PEP": {
+   "figures": 134,
+   "changed": 3
+  },
+  "COST": {
+   "figures": 125,
+   "changed": 2
+  },
+  "DIS": {
+   "figures": 54,
+   "changed": 1
+  },
+  "NFLX": {
+   "figures": 119,
+   "changed": 13
+  },
+  "ADBE": {
+   "figures": 119,
+   "changed": 12
+  },
+  "CRM": {
+   "figures": 118,
+   "changed": 22
+  },
+  "INTC": {
+   "figures": 125,
+   "changed": 6
+  },
+  "AMD": {
+   "figures": 110,
+   "changed": 12
+  },
+  "CSCO": {
+   "figures": 134,
+   "changed": 2
+  },
+  "ORCL": {
+   "figures": 120,
+   "changed": 12
+  },
+  "IBM": {
+   "figures": 94,
+   "changed": 2
+  },
+  "GE": {
+   "figures": 119,
+   "changed": 43
+  },
+  "BA": {
+   "figures": 130,
+   "changed": 18
+  },
+  "CAT": {
+   "figures": 104,
+   "changed": 12
+  },
+  "MCD": {
+   "figures": 136,
+   "changed": 10
+  },
+  "NKE": {
+   "figures": 118,
+   "changed": 30
+  },
+  "SBUX": {
+   "figures": 141,
+   "changed": 9
+  },
+  "T": {
+   "figures": 117,
+   "changed": 28
+  },
+  "VZ": {
+   "figures": 118,
+   "changed": 14
+  },
+  "PFE": {
+   "figures": 110,
+   "changed": 9
+  },
+  "MRK": {
+   "figures": 118,
+   "changed": 7
+  },
+  "ABBV": {
+   "figures": 100,
+   "changed": 3
+  },
+  "UNH": {
+   "figures": 115,
+   "changed": 2
+  },
+  "CVX": {
+   "figures": 103,
+   "changed": 1
+  },
+  "KHC": {
+   "figures": 81,
+   "changed": 11
+  },
+  "CMG": {
+   "figures": 112,
+   "changed": 7
+  },
+  "LRCX": {
+   "figures": 124,
+   "changed": 10
+  },
+  "AVGO": {
+   "figures": 46,
+   "changed": 7
+  },
+  "SHW": {
+   "figures": 113,
+   "changed": 29
+  },
+  "TSCO": {
+   "figures": 128,
+   "changed": 18
   }
  },
  "available": {
@@ -606,14 +788,14 @@
   },
   {
    "ticker": "VZ",
-   "measure": "basic-eps",
+   "measure": "diluted-eps",
    "period": "2008-12-31",
    "first": 2.26,
    "latest": -0.77
   },
   {
    "ticker": "VZ",
-   "measure": "diluted-eps",
+   "measure": "basic-eps",
    "period": "2008-12-31",
    "first": 2.26,
    "latest": -0.77

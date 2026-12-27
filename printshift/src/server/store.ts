@@ -2,8 +2,9 @@ import { compareSeries } from '../engine/compare.ts';
 import type { Report, Row, Series, SeriesKind } from '../engine/types.ts';
 import { migrate, type Db } from './db.ts';
 import { ApiError, notFound } from './errors.ts';
+import { DAILY, STORAGE, type Action } from './limits.ts';
 
-export const LIMITS = { rows: 20_000, versions: 20, datasets: 50, bytes: 5_000_000, reportDays: 90 };
+export const LIMITS = { rows: 20_000, versions: 20, datasets: 50, bytes: 5_000_000, reportDays: 90, figureRows: 2_000 };
 
 type Packed = [date: string, value: number | null, line: number, places: number];
 const pack = (s: Series) => JSON.stringify({ name: s.name, column: s.column, rows: s.rows.map((r): Packed => [r.date, r.value, r.line, r.places]) });
@@ -36,6 +37,19 @@ export class Store {
   private db: Db;
   private now: () => Date;
   constructor(db: Db, now: () => Date = () => new Date()) { this.db = db; this.now = now; migrate(db); }
+
+  /** Counts one action against a visitor's day and everyone's day, and refuses it when either is spent. */
+  async spend(who: string, action: Action) {
+    const day = this.now().toISOString().slice(0, 10), person = (await hash(`${day}/${who}`)).slice(0, 24), limit = DAILY[action];
+    this.db.transaction(() => {
+      const used = (w: string) => this.db.all<{ used: number }>('SELECT used FROM usage WHERE day = ? AND who = ? AND action = ?', day, w, action)[0]?.used ?? 0;
+      if (used(person) >= limit.each) throw new ApiError(429, 'daily_limit', `You have reached today's limit of ${limit.each} ${limit.name}. It resets at midnight UTC.`);
+      if (used('all') >= limit.all) throw new ApiError(503, 'busy', `Printshift has reached its limit of ${limit.name} for today. Comparing files in your browser still works.`);
+      if (limit.stores && this.db.size() > STORAGE) throw new ApiError(503, 'storage_full', 'Printshift cannot save anything new right now. Comparing files in your browser still works.');
+      this.db.run('DELETE FROM usage WHERE day < ?', day);
+      for (const w of [person, 'all']) this.db.run('INSERT INTO usage VALUES (?, ?, ?, 1) ON CONFLICT (day, who, action) DO UPDATE SET used = used + 1', day, w, action);
+    });
+  }
 
   // Shared reports
 

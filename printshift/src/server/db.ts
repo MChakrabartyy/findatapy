@@ -4,6 +4,8 @@ export type Value = string | number | null;
 export interface Db {
   all<T = Record<string, Value>>(sql: string, ...params: Value[]): T[];
   run(sql: string, ...params: Value[]): void;
+  /** Bytes on disk. */
+  size(): number;
   transaction<T>(work: () => T): T;
 }
 
@@ -21,5 +23,6 @@ const SCHEMA = [
     label TEXT NOT NULL, received_at TEXT NOT NULL, series TEXT NOT NULL, row_count INTEGER NOT NULL, content_hash TEXT NOT NULL,
     PRIMARY KEY (dataset_id, number))`,
   `CREATE TABLE IF NOT EXISTS filings_cache (key TEXT PRIMARY KEY, body TEXT NOT NULL, fetched_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, who TEXT NOT NULL, action TEXT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY (day, who, action))`,
 ];
 export const migrate = (db: Db) => { for (const sql of SCHEMA) db.run(sql); };

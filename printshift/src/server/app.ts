@@ -1,6 +1,5 @@
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { compareSeries } from '../engine/compare.ts';
 import { ParseError, parseCsv } from '../engine/parse.ts';
@@ -12,6 +11,7 @@ import { Filings, compareFilings, factsOf, figuresAt, periodHistory } from './fi
 import { mcpHandler } from './mcp.ts';
 import { openapi } from './openapi.ts';
 import * as shape from './schemas.ts';
+import { visitor } from './limits.ts';
 import { LIMITS, Store } from './store.ts';
 
 export interface Options {
@@ -26,27 +26,32 @@ export interface Options {
 
 export const seriesFrom = (f: z.output<typeof shape.file>, name: string): Series =>
   parseCsv(f.csv, { name: f.name ?? name, dateColumn: f.date_column, valueColumn: f.value_column, maxRows: LIMITS.rows });
+/** Reported figures are tried against every split, which is slow on files no company could fill. */
+export function checkFigures(kind: string, ...all: Series[]) {
+  if (kind !== 'price' && all.some(s => s.rows.length > LIMITS.figureRows)) throw new ApiError(400, 'too_many_figures', `Reported figures and share counts can have up to ${LIMITS.figureRows.toLocaleString('en-US')} rows.`);
+}
 export const summary = ({ changes, ...rest }: Report) => rest;
 export const bearer = (request: Request) => /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1] ?? null;
 
 export function createApp(options: Options) {
   const store = new Store(options.db);
   const filings = new Filings(store, { fetch: options.fetch, contact: options.secContact });
-  const mcp = mcpHandler(store, filings);
+  const mcp = mcpHandler(store, filings, request => who(request));
   const app = new Hono();
 
-  const limit = options.perMinute ?? 120;
+  const limit = options.perMinute ?? 60;
+  const who = (request: Request) => visitor(options.client(request));
   let minute = 0, seen = new Map<string, number>();
   const count = (request: Request) => {
     const now = Math.floor(Date.now() / 60_000);
     if (now !== minute) { minute = now; seen = new Map(); }
-    const who = options.client(request), used = (seen.get(who) ?? 0) + 1;
-    seen.set(who, used);
+    const key = who(request), used = (seen.get(key) ?? 0) + 1;
+    seen.set(key, used);
     if (used > limit) throw new ApiError(429, 'too_many_requests', `The limit is ${limit} requests a minute. Wait a moment and try again.`);
   };
 
-  app.use('*', cors({ origin: '*', allowMethods: ['GET', 'POST', 'DELETE'], allowHeaders: ['Authorization', 'Content-Type', 'Mcp-Protocol-Version', 'Mcp-Session-Id', 'Mcp-Method', 'Mcp-Name'] }));
-  app.use('*', async (c, next) => { count(c.req.raw); await next(); c.header('Cache-Control', 'no-store'); c.header('X-Content-Type-Options', 'nosniff'); });
+  // No CORS headers: other websites cannot spend this service's allowance through their visitors.
+  app.use('*', async (c, next) => { count(c.req.raw); if (c.req.path !== '/v1/health' && c.req.path !== '/v1/openapi.json') await store.spend(who(c.req.raw), 'work'); await next(); c.header('Cache-Control', 'no-store'); c.header('X-Content-Type-Options', 'nosniff'); });
   app.use('*', bodyLimit({ maxSize: LIMITS.bytes * 2, onError: () => { throw new ApiError(413, 'too_large', 'Files can be up to 5 MB each.'); } }));
   app.notFound(c => c.json({ error: { code: 'not_found', message: 'There is nothing at this address. See /v1/openapi.json.' } }, 404));
   app.onError((error, c) => {
@@ -75,9 +80,11 @@ export function createApp(options: Options) {
   app.post('/v1/comparisons', async c => {
     const input = await body(c, shape.comparison);
     const before = seriesFrom(input.before, 'before.csv'), after = seriesFrom(input.after, 'after.csv');
+    checkFigures(input.kind, before, after);
     const report = compareSeries(before, after, input.kind);
     // ?save=false answers without keeping anything.
     if (c.req.query('save') === 'false') return c.json({ id: null, report });
+    await store.spend(who(c.req.raw), 'save');
     const { id, deleteToken, expiresAt } = await store.addComparison(before, after, input.kind);
     return c.json({ id, delete_token: deleteToken, expires_at: expiresAt, report: summary(report) }, 201);
   });
@@ -100,7 +107,7 @@ export function createApp(options: Options) {
     return c.body(null, 204);
   });
 
-  app.post('/v1/workspaces', async c => c.json(await store.addWorkspace(), 201));
+  app.post('/v1/workspaces', async c => { await store.spend(who(c.req.raw), 'workspace'); return c.json(await store.addWorkspace(), 201); });
   app.delete('/v1/workspace', async c => { store.deleteWorkspace(await me(c)); return c.body(null, 204); });
 
   app.get('/v1/datasets', async c => c.json({ datasets: store.datasets(await me(c)) }));
@@ -112,7 +119,10 @@ export function createApp(options: Options) {
   app.delete('/v1/datasets/:id', async c => { store.deleteDataset(await me(c), param(c, 'id')); return c.body(null, 204); });
   app.post('/v1/datasets/:id/versions', async c => {
     const workspace = await me(c), input = await body(c, shape.version);
-    const result = await store.addVersion(workspace, param(c, 'id'), seriesFrom(input, 'version'), input.label, input.received_at);
+    const series = seriesFrom(input, 'version');
+    checkFigures(store.dataset(workspace, param(c, 'id')).kind, series);
+    await store.spend(who(c.req.raw), 'save');
+    const result = await store.addVersion(workspace, param(c, 'id'), series, input.label, input.received_at);
     return c.json(result, result.saved ? 201 : 200);
   });
   app.get('/v1/datasets/:id/versions/:number', async c =>
@@ -154,6 +164,10 @@ export function createApp(options: Options) {
     return c.json({ ...about, history: periodHistory(facts, period, shape.check(shape.date, param(c, 'date'))) });
   });
 
-  app.all('/mcp', c => mcp.fetch(c.req.raw));
+  app.all('/mcp', async c => {
+    // One request is counted as one call, so a request may not carry a list of them.
+    if (c.req.method === 'POST' && /^\s*\[/.test(await c.req.raw.clone().text())) throw new ApiError(400, 'no_batches', 'Send one MCP message per request.');
+    return mcp.fetch(c.req.raw);
+  });
   return app;
 }

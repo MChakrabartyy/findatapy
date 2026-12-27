@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp, type Options } from '../src/server/app.ts';
-import { ENDPOINTS } from '../src/server/openapi.ts';
+import { ENDPOINTS } from '../src/server/endpoints.ts';
 import { openSqlite } from '../src/server/sqlite.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -169,5 +169,74 @@ describe('MCP server', () => {
     expect((await use('add_dataset_version', { dataset_id: d.id, ...small(1) })).data.saved).toBe(false);
     expect((await use('compare_dataset_versions', { dataset_id: d.id })).failed).toBe(true);
     expect((await use('list_datasets')).data.datasets[0].versions).toHaveLength(1);
+  });
+});
+
+describe('abuse', () => {
+  const from = (who: string, method: string, path: string, body?: unknown, key?: string) =>
+    app.request(path, { method, body: body === undefined ? undefined : JSON.stringify(body), headers: { 'x-test-client': who, ...(key && { Authorization: `Bearer ${key}` }) } });
+  it('stops one visitor saving without end, and leaves others alone', async () => {
+    const tiny = { before: small(11), after: small(12) };
+    for (let i = 0; i < 30; i++) expect((await from('a', 'POST', '/v1/comparisons', tiny)).status).toBe(201);
+    const stopped = await from('a', 'POST', '/v1/comparisons', tiny);
+    expect([stopped.status, (await stopped.json() as { error: { code: string } }).error.code]).toEqual([429, 'daily_limit']);
+    expect((await from('a', 'POST', '/v1/comparisons?save=false', tiny)).status).toBe(200);
+    expect((await from('b', 'POST', '/v1/comparisons', tiny)).status).toBe(201);
+  });
+  it('limits new workspaces, counting an IPv6 network as one visitor', async () => {
+    const tries = [];
+    for (let i = 1; i <= 6; i++) tries.push((await from(`2001:db8:1:2::${i}`, 'POST', '/v1/workspaces')).status);
+    expect(tries).toEqual([201, 201, 201, 201, 201, 429]);
+    expect((await from('2001:db8:1:3::1', 'POST', '/v1/workspaces')).status).toBe(201);
+  });
+  it('counts versions saved through the MCP server too', async () => {
+    const db = openSqlite(':memory:'); app = start({ db });
+    const key = await workspace(), { body: d } = await call('POST', '/v1/datasets', { name: 'Mine' }, key);
+    const tool = async (value: number) => (await (await app.request('/mcp', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'add_dataset_version', arguments: { dataset_id: d.id, ...small(value) } } }) })).text());
+    expect(await tool(1)).toContain('saved');
+    db.run("UPDATE usage SET used = 30 WHERE action = 'save'");
+    expect(await tool(2)).toContain('limit of 30');
+  });
+  it('stops everyone once the day\'s total is spent or storage is full', async () => {
+    const db = openSqlite(':memory:'), tiny = { before: small(11), after: small(12) };
+    app = start({ db });
+    await from('a', 'POST', '/v1/comparisons', tiny);
+    db.run("UPDATE usage SET used = 600 WHERE action = 'save' AND who = 'all'");
+    expect((await from('b', 'POST', '/v1/comparisons', tiny)).status).toBe(503);
+    app = start({ db: { ...openSqlite(':memory:'), size: () => 2e9 } });
+    expect((await from('b', 'POST', '/v1/comparisons', tiny)).status).toBe(503);
+  });
+  it('stops all server work past the daily total', async () => {
+    const db = openSqlite(':memory:'); app = start({ db });
+    await from('a', 'GET', '/v1/companies');
+    db.run("UPDATE usage SET used = 10000 WHERE action = 'work' AND who = 'all'");
+    expect((await from('b', 'GET', '/v1/companies')).status).toBe(503);
+    expect((await from('b', 'GET', '/v1/health')).status).toBe(200);
+  });
+  it('gives other websites no access through a visitor\'s browser', async () => {
+    const r = await app.request('/v1/companies', { headers: { Origin: 'https://elsewhere.example' } });
+    expect(r.headers.get('access-control-allow-origin')).toBeNull();
+  });
+  it('leaves a failing source alone for a minute', async () => {
+    sec = () => new Response('', { status: 503 });
+    for (let i = 0; i < 5; i++) await call('GET', '/v1/companies/AAPL/diluted-eps');
+    expect(asked).toHaveLength(1);
+  });
+  it('refuses many tool calls packed into one request', async () => {
+    const r = await app.request('/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify([{ jsonrpc: '2.0', id: 1, method: 'ping' }]) });
+    expect([r.status, (await r.json() as { error: { code: string } }).error.code]).toEqual([400, 'no_batches']);
+  });
+  it('answers hostile files quickly and briefly', async () => {
+    const day = (i: number) => new Date(i * 86_400_000).toISOString().slice(0, 10);
+    const file = (f: (i: number) => string) => ({ csv: `date,close\n${Array.from({ length: 20_000 }, (_, i) => `${day(i)},${f(i)}`).join('\n')}` });
+    const flat = file(() => '100'), steps = file(i => (100 + ((Math.floor(i / 4) * 7919) % 97) / 40).toFixed(4));
+    const began = performance.now();
+    const r = await app.request('/v1/comparisons?save=false', { method: 'POST', body: JSON.stringify({ before: flat, after: steps }) });
+    expect((await r.text()).length).toBeLessThan(6_000_000);
+    expect((await call('POST', '/v1/comparisons?save=false', { before: flat, after: steps, kind: 'figure' })).status).toBe(400);
+    expect((await call('POST', '/v1/comparisons?save=false', { before: { csv: `date,close\n2020-01-01,${'1'.repeat(500_000)}x` }, after: small(1) })).status).toBe(400);
+    expect((await call('POST', '/v1/comparisons?save=false', { before: { csv: `date${',a'.repeat(5000)}\n2020-01-01` }, after: small(1) })).status).toBe(400);
+    expect(performance.now() - began).toBeLessThan(3000);
   });
 });

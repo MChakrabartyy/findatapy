@@ -1,0 +1,43 @@
+{
+ "run": "2026-12-26",
+ "days": 504,
+ "total": {
+  "files": 1000,
+  "planted": 5574,
+  "found": 5574,
+  "named": 5574,
+  "wrong": 0,
+  "strong": 702,
+  "strongWrong": 0,
+  "perfectFiles": 1000
+ },
+ "kinds": {
+  "dividend": {
+   "planted": 3766,
+   "found": 3766,
+   "strong": 0
+  },
+  "split": {
+   "planted": 275,
+   "found": 275,
+   "strong": 275
+  },
+  "correction": {
+   "planted": 1106,
+   "found": 1106,
+   "strong": 0
+  },
+  "decimal": {
+   "planted": 427,
+   "found": 427,
+   "strong": 427
+  }
+ },
+ "medianMsFor20000Rows": 21,
+ "apple": {
+  "matched": 506,
+  "changed": 500,
+  "explained": 500,
+  "dividends": 8
+ }
+}

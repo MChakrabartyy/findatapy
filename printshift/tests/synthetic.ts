@@ -39,8 +39,8 @@ export function scenario(seed: number, days = 504) {
   }
   for (let k = Math.floor(next() * 4); k > 0; k--) {
     const at = 5 + Math.floor(next() * (days - 10));
-    if (truth.some(t => Math.abs(t.at - at) < 6)) continue;
-    const decimal = next() < 0.3, off = decimal ? 10 : 1 + (0.02 + next() * 0.06) * (next() < 0.5 ? -1 : 1);
+    if (truth.some(t => t.at === at || t.at - 1 === at)) continue;
+    const decimal = next() < 0.3, off = decimal ? 10 : 1 + (0.002 + next() * 0.078) * (next() < 0.5 ? -1 : 1);
     old[at] = raw[at]! * off;
     truth.push({ kind: decimal ? 'decimal' : 'correction', at, size: off });
   }

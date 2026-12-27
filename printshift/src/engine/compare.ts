@@ -7,6 +7,9 @@ interface Run { rows: Pair[]; factor: number; slack: number }
 
 const SPLITS: [number, number][] = [[2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [10, 1], [15, 1], [20, 1], [25, 1], [30, 1], [50, 1], [100, 1], [3, 2], [4, 3], [5, 4], [5, 2]];
 
+/** Sixty years of quarterly dividends. */
+const MAX_LEVELS = 240;
+
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const n = (x: number) => x.toLocaleString('en-US');
 const plural = (count: number, one: string, many = `${one}s`) => `${n(count)} ${count === 1 ? one : many}`;
@@ -128,6 +131,13 @@ function explainFactors(pairs: Pair[], kind: SeriesKind, cause: AddCause) {
 
   // Long runs are the levels. Whatever is left over is an individual change.
   let levels: Run[] = [];
+  // Every level is listed on every row before it, so a file that steps every few rows would grow without end.
+  const steps = runs.filter(r => r.rows.length >= need).length;
+  if (steps > MAX_LEVELS) {
+    const dates = changedDates(pairs);
+    cause('restated', 'unknown', 'Values restated in many steps', `${plural(dates.length, 'value')} moved in ${n(steps)} separate steps. That is too many to name one by one.`, dates);
+    return;
+  }
   const loose: Pair[] = [];
   runs.forEach((run, i) => {
     const last = i === runs.length - 1;
@@ -142,8 +152,10 @@ function explainFactors(pairs: Pair[], kind: SeriesKind, cause: AddCause) {
   // Rounding can strand rows that fit the level beside them.
   const stray: Pair[] = [];
   for (const p of loose) {
+    // A row inside a level can only belong to that level, even when an older one has the same factor.
+    const inside = levels.find(l => l.rows[0]!.i < p.i && l.rows.at(-1)!.i > p.i);
     const next = levels.find(l => l.rows[0]!.i > p.i), prev = levels.findLast(l => l.rows.at(-1)!.i < p.i);
-    const home = [prev, next].find(l => l && agrees(p, l.factor, l.slack) && (l.factor !== 1 || p.a.value === p.b.value));
+    const home = (inside ? [inside] : [prev, next]).find(l => l && agrees(p, l.factor, l.slack) && (l.factor !== 1 || p.a.value === p.b.value));
     if (home) { home.rows.push(p); home.rows.sort((x, y) => x.i - y.i); } else stray.push(p);
   }
 

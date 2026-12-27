@@ -21,9 +21,12 @@ export function readFacts(body: unknown, measure: Measure): Fact[] {
     .sort((a, b) => a.end.localeCompare(b.end) || a.filed.localeCompare(b.filed) || a.filing.localeCompare(b.filing));
 }
 
+const unavailable = () => new ApiError(502, 'source_unavailable', 'The SEC filing service did not answer. Try again in a minute.');
+
 export class Filings {
   private store: Store; private request: typeof fetch; private agent: string;
   private pending = new Map<string, Promise<string>>();
+  private failed = new Map<string, number>();
   constructor(store: Store, options: { fetch?: typeof fetch; contact?: string } = {}) {
     this.store = store;
     this.request = options.fetch ?? ((...a) => fetch(...a));
@@ -40,6 +43,8 @@ export class Filings {
     let saved = this.store.cached(key), stale = false;
     if (!saved || Date.now() - saved.fetchedAt > FRESH) {
       try {
+        // A source that just failed is left alone for a minute, however many people ask.
+        if (Date.now() - (this.failed.get(key) ?? 0) < 60_000) throw unavailable();
         // Several readers can want the same page at once. One download serves them all.
         let job = this.pending.get(key);
         if (!job) this.pending.set(key, job = this.download(company.cik, measure).finally(() => this.pending.delete(key)));
@@ -62,7 +67,8 @@ export class Filings {
       else if (!response.ok) throw new Error(`status ${response.status}`);
       else facts = readFacts(await response.json(), measure);
     } catch {
-      throw new ApiError(502, 'source_unavailable', 'The SEC filing service did not answer. Try again in a minute.');
+      this.failed.set(`${cik}/${measure.tag}`, Date.now());
+      throw unavailable();
     }
     const body = JSON.stringify(facts);
     this.store.cache(`${cik}/${measure.tag}`, body);
