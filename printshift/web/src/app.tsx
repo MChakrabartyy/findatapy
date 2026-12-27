@@ -15,7 +15,7 @@ function Frame({ children }: { children: ReactNode }) {
     <a className="skip" href="#main">Skip to content</a>
     <header className="top"><div className="wrap">
       <Link to="/" className="brand"><Logo />Printshift</Link>
-      <nav aria-label="Main"><NavLink to="/compare">Compare</NavLink><NavLink to="/companies">Companies</NavLink><NavLink to="/library">Library</NavLink><NavLink to="/developers">API and MCP</NavLink></nav>
+      <nav aria-label="Main"><NavLink to="/compare">Compare</NavLink><NavLink to="/companies">Companies</NavLink><NavLink to="/library">Library</NavLink><NavLink to="/developers">API</NavLink></nav>
     </div></header>
     <main id="main" tabIndex={-1}>{children}</main>
     <footer><div className="wrap">
